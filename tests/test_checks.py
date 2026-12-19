@@ -230,3 +230,32 @@ def test_cli_check_owners_needs_token(tmp_path, monkeypatch, capsys):
     monkeypatch.delenv("GH_TOKEN", raising=False)
     repo = make_repo(tmp_path, "* @team\n")
     assert main([str(repo), "--check-owners", "--repo", "a/b"]) == 2
+
+
+def test_fast_matching_agrees_with_simple_matching():
+    import random
+
+    from codeowners_doctor.checks import _match_all
+    from codeowners_doctor.matcher import matches
+
+    rng = random.Random(1234)
+    parts = ["src", "docs", "api", "a.py", "b.md", "logs", "x"]
+    files = sorted(
+        {"/".join(rng.choice(parts) for _ in range(rng.randint(1, 4))) for _ in range(300)}
+    )
+    pieces = parts + ["*", "**", "*.py", "?.md"]
+    patterns = []
+    for _ in range(200):
+        body = "/".join(rng.choice(pieces) for _ in range(rng.randint(1, 3)))
+        patterns.append(rng.choice(["", "/"]) + body + rng.choice(["", "/"]))
+    rules = parse("\n".join(f"{p} @team" for p in patterns)).rules
+
+    hits, winner = _match_all(rules, files)
+    for rule in rules:
+        assert hits[rule.line] == sum(matches(rule.pattern, f) for f in files), rule.pattern
+    for path in files:
+        expected = None
+        for rule in rules:
+            if matches(rule.pattern, path):
+                expected = rule
+        assert winner.get(path) is expected, path
