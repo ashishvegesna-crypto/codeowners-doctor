@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: ashishvegesna-crypto/codeowners-doctor@v0.1.1
+      - uses: ashishvegesna-crypto/codeowners-doctor@v0.1.2
 ```
 
 Problems show up as annotations on the exact line of your `CODEOWNERS` file in the pull request.
@@ -91,7 +91,7 @@ Add this to `.pre-commit-config.yaml` to check `CODEOWNERS` before every commit 
 ```yaml
 repos:
   - repo: https://github.com/ashishvegesna-crypto/codeowners-doctor
-    rev: v0.1.1
+    rev: v0.1.2
     hooks:
       - id: codeowners-doctor
 ```
