@@ -7,10 +7,11 @@ import os
 import subprocess
 import urllib.error
 import urllib.request
+from bisect import bisect_left
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from .matcher import matches
+from .matcher import compile_pattern, literal_prefix, matches, normalize
 from .parser import Problem, Rule, owner_kind
 
 LOCATIONS = (".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS")
@@ -78,29 +79,46 @@ def owners_for(path: str, rules: list[Rule]) -> tuple[Rule | None, list[str]]:
     return winner, (winner.owners if winner else [])
 
 
+def _match_all(rules: list[Rule], files: list[str]) -> tuple[dict[int, int], dict[str, Rule]]:
+    """Match every rule against every file, quickly.
+
+    Returns how many files each rule matches (by line number) and, for each file, the
+    rule that decides its owners. Anchored patterns like ``/src/api/`` only look at
+    files that start with their fixed text, found with a binary search over the sorted
+    paths, so large repositories stay fast.
+    """
+    paths = sorted({normalize(f) for f in files})
+    hits: dict[int, int] = {}
+    winner: dict[str, Rule] = {}
+    for rule in rules:
+        regex = compile_pattern(rule.pattern)
+        prefix = literal_prefix(rule.pattern)
+        start = bisect_left(paths, prefix) if prefix else 0
+        count = 0
+        for index in range(start, len(paths)):
+            path = paths[index]
+            if prefix and not path.startswith(prefix):
+                break
+            if regex.fullmatch(path):
+                count += 1
+                winner[path] = rule
+        hits[rule.line] = count
+    return hits, winner
+
+
 def check_files(
     rules: list[Rule], files: Iterable[str], *, require_coverage: bool = False
 ) -> list[Problem]:
-    files = list(files)
-    matched_by: dict[int, list[str]] = {rule.line: [] for rule in rules}
+    files = [normalize(f) for f in files]
+    hits, winner = _match_all(rules, files)
     deciding: dict[int, int] = {rule.line: 0 for rule in rules}
-    unowned: list[str] = []
-
-    for path in files:
-        winner = None
-        for rule in rules:
-            if matches(rule.pattern, path):
-                matched_by[rule.line].append(path)
-                winner = rule
-        if winner is not None:
-            deciding[winner.line] += 1
-        if winner is None or not winner.owners:
-            unowned.append(path)
+    for rule in winner.values():
+        deciding[rule.line] += 1
+    unowned = [path for path in files if path not in winner or not winner[path].owners]
 
     problems: list[Problem] = []
     for rule in rules:
-        hits = matched_by[rule.line]
-        if not hits:
+        if not hits[rule.line]:
             problems.append(
                 Problem(
                     "CO201",

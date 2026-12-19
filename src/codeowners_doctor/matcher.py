@@ -74,7 +74,29 @@ def compile_pattern(pattern: str) -> re.Pattern[str]:
     return re.compile(prefix + body + suffix)
 
 
+def literal_prefix(pattern: str) -> str:
+    """Return text that every path matched by an anchored ``pattern`` must start with.
+
+    Floating patterns (like ``*.js``) can match anywhere, so they return "".
+    """
+    pat = pattern.strip()
+    if pat in ("*", "**", "/**"):
+        return ""
+    body = pat.rstrip("/")
+    if not (body.startswith("/") or "/" in body):
+        return ""
+    prefix = []
+    for char in body.lstrip("/"):
+        if char in "*?":
+            break
+        prefix.append(char)
+    return "".join(prefix)
+
+
+def normalize(path: str) -> str:
+    return path.replace("\\", "/").lstrip("/")
+
+
 def matches(pattern: str, path: str) -> bool:
     """Return True if ``pattern`` matches the repository-relative ``path``."""
-    path = path.replace("\\", "/").lstrip("/")
-    return compile_pattern(pattern).fullmatch(path) is not None
+    return compile_pattern(pattern).fullmatch(normalize(path)) is not None
