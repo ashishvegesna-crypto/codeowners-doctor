@@ -1,0 +1,54 @@
+name: CODEOWNERS Doctor
+description: Find mistakes in your CODEOWNERS file before they silently stop review requests.
+author: Ashish Vegesna
+branding:
+  icon: users
+  color: green
+
+inputs:
+  path:
+    description: Repository folder to check.
+    default: "."
+  strict:
+    description: Fail on warnings as well as errors.
+    default: "false"
+  require-coverage:
+    description: Fail if any file has no code owner.
+    default: "false"
+  check-owners:
+    description: >
+      Use the GitHub API to check that every owner exists and has write access.
+      Checking teams needs a token with read:org access; the default GITHUB_TOKEN
+      can only check users.
+    default: "false"
+  token:
+    description: Token for check-owners.
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+        update-environment: false
+      id: python
+    - name: Install codeowners-doctor
+      shell: bash
+      run: |
+        "${{ steps.python.outputs.python-path }}" -m venv "$RUNNER_TEMP/codeowners-doctor"
+        "$RUNNER_TEMP/codeowners-doctor/bin/pip" install --quiet "$GITHUB_ACTION_PATH"
+    - name: Check CODEOWNERS
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_REQUIRE_COVERAGE: ${{ inputs.require-coverage }}
+        INPUT_CHECK_OWNERS: ${{ inputs.check-owners }}
+        GITHUB_TOKEN: ${{ inputs.token }}
+      run: |
+        args=("$INPUT_PATH" --format github)
+        if [ "$INPUT_STRICT" = "true" ]; then args+=(--strict); fi
+        if [ "$INPUT_REQUIRE_COVERAGE" = "true" ]; then args+=(--require-coverage); fi
+        if [ "$INPUT_CHECK_OWNERS" = "true" ]; then args+=(--check-owners --repo "$GITHUB_REPOSITORY"); fi
+        "$RUNNER_TEMP/codeowners-doctor/bin/codeowners-doctor" "${args[@]}"
