@@ -1,0 +1,7 @@
+- id: codeowners-doctor
+  name: CODEOWNERS Doctor
+  description: Find mistakes in GitHub CODEOWNERS files.
+  entry: codeowners-doctor
+  language: python
+  pass_filenames: false
+  files: (^|/)CODEOWNERS$

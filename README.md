@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: ashishvegesna-crypto/codeowners-doctor@v0.1.0
+      - uses: ashishvegesna-crypto/codeowners-doctor@v0.1.1
 ```
 
 Problems show up as annotations on the exact line of your `CODEOWNERS` file in the pull request.
@@ -83,6 +83,18 @@ src/api/routes.py: @org/backend (line 4 '/src/api/')
 
 Exit codes: `0` no errors, `1` problems found, `2` the tool could not run (for example, no
 `CODEOWNERS` file).
+
+## Use it with pre-commit
+
+Add this to `.pre-commit-config.yaml` to check `CODEOWNERS` before every commit that changes it:
+
+```yaml
+repos:
+  - repo: https://github.com/ashishvegesna-crypto/codeowners-doctor
+    rev: v0.1.1
+    hooks:
+      - id: codeowners-doctor
+```
 
 ## What it checks
 
