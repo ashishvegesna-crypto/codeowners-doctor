@@ -1,7 +1,7 @@
 # CODEOWNERS Doctor
 
 [![CI](https://github.com/ashishvegesna-crypto/codeowners-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/ashishvegesna-crypto/codeowners-doctor/actions/workflows/ci.yml)
-[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-db61a2?logo=githubsponsors)](https://github.com/sponsors/ashishvegesna-crypto)
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-db61a2?logo=githubsponsors)](https://github.com/sponsors/phnxash)
 
 **Find mistakes in your GitHub `CODEOWNERS` file before they silently stop review requests.**
 
@@ -147,7 +147,7 @@ Bug reports, false positives and ideas for new checks are all welcome.
 
 I'm a first-year computer science student, and I put a lot of time into making this tool
 reliable. If it saves you or your team from a missed review, I'm open to
-[sponsorships](https://github.com/sponsors/ashishvegesna-crypto). Even a small amount makes a
+[sponsorships](https://github.com/sponsors/phnxash). Even a small amount makes a
 real difference for me. It's completely optional, and a star or a bug report helps too.
 Thank you!
 

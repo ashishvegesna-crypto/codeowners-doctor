@@ -24,7 +24,7 @@ classifiers = [
 [project.urls]
 Homepage = "https://github.com/ashishvegesna-crypto/codeowners-doctor"
 Issues = "https://github.com/ashishvegesna-crypto/codeowners-doctor/issues"
-Sponsor = "https://github.com/sponsors/ashishvegesna-crypto"
+Sponsor = "https://github.com/sponsors/phnxash"
 
 [project.scripts]
 codeowners-doctor = "codeowners_doctor.cli:main"
