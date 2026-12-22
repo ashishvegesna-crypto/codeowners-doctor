@@ -1,6 +1,6 @@
 # CODEOWNERS Doctor
 
-[![CI](https://github.com/ashishvegesna-crypto/codeowners-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/ashishvegesna-crypto/codeowners-doctor/actions/workflows/ci.yml)
+[![CI](https://github.com/phnxash/codeowners-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/phnxash/codeowners-doctor/actions/workflows/ci.yml)
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-db61a2?logo=githubsponsors)](https://github.com/sponsors/phnxash)
 
 **Find mistakes in your GitHub `CODEOWNERS` file before they silently stop review requests.**
@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: ashishvegesna-crypto/codeowners-doctor@v0.1.2
+      - uses: phnxash/codeowners-doctor@v0.1.2
 ```
 
 Problems show up as annotations on the exact line of your `CODEOWNERS` file in the pull request.
@@ -60,7 +60,7 @@ Problems show up as annotations on the exact line of your `CODEOWNERS` file in t
 ## Use it from the command line
 
 ```bash
-pip install git+https://github.com/ashishvegesna-crypto/codeowners-doctor
+pip install git+https://github.com/phnxash/codeowners-doctor
 cd your-repo
 codeowners-doctor
 ```
@@ -90,7 +90,7 @@ Add this to `.pre-commit-config.yaml` to check `CODEOWNERS` before every commit 
 
 ```yaml
 repos:
-  - repo: https://github.com/ashishvegesna-crypto/codeowners-doctor
+  - repo: https://github.com/phnxash/codeowners-doctor
     rev: v0.1.2
     hooks:
       - id: codeowners-doctor
@@ -128,13 +128,13 @@ matching line decides who owns a file.
 * `docs/*` matches files directly inside `docs/`, but not files in its subfolders.
 
 If you find a pattern that GitHub matches differently, please
-[open an issue](https://github.com/ashishvegesna-crypto/codeowners-doctor/issues) with the
+[open an issue](https://github.com/phnxash/codeowners-doctor/issues) with the
 pattern and the path.
 
 ## Contributing
 
 ```bash
-git clone https://github.com/ashishvegesna-crypto/codeowners-doctor
+git clone https://github.com/phnxash/codeowners-doctor
 cd codeowners-doctor
 pip install -e . pytest ruff
 pytest
